@@ -1,3 +1,5 @@
+# Apply compatibility patches for Python 3.11+ and NumPy 2.0 before other imports
+import compat  # noqa: F401
 
 import sys, os
 sys.path.append(os.path.dirname(sys.path[0]))

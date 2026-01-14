@@ -64,8 +64,8 @@ class Renderer(torch.nn.Module):
 
         mesh = Meshes(verts=vertices, faces=faces, textures=textures)
         sil_images = self.silhouette_renderer(mesh)[..., -1].unsqueeze(1)
-        screen_size = torch.ones(vertices.shape[0], 2).to(vertices.device) * self.image_size
-        proj_points = self.cameras.transform_points_screen(points, screen_size)[:, :, [1, 0]]
+        # PyTorch3D 0.7.x API: image_size should be a tuple (H, W) passed as keyword arg
+        proj_points = self.cameras.transform_points_screen(points, image_size=(self.image_size, self.image_size))[:, :, [1, 0]]
 
         if render_texture:
             color_image = self.color_renderer(mesh).permute(0, 3, 1, 2)[:, :3, :, :]

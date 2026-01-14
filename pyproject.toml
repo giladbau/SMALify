@@ -1,0 +1,53 @@
+[project]
+name = "smalify"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "torchaudio",
+    # Scientific computing
+    "numpy",
+    "scipy",
+    "matplotlib",
+    # Image processing
+    "pillow",
+    "imageio",
+    "opencv-contrib-python",
+    # 3D/Mesh processing
+    "pytorch3d",
+    "trimesh",
+    "chumpy",
+    # Deep learning utilities
+    "fvcore",
+    "tqdm",
+    "yacs",
+    # Data/File handling
+    "pyyaml",
+    "nibabel",
+    "portalocker",
+    "pycocotools",
+    # Utilities
+    "termcolor",
+    "tabulate",
+    "packaging",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+common = { path = "../common" }
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
+pytorch3d = { git = "https://github.com/facebookresearch/pytorch3d.git", tag = "v0.7.9" }
+
+[tool.uv.extra-build-dependencies]
+chumpy = ["pip"]
+pytorch3d = ["torch"]
+

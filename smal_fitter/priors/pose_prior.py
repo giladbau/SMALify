@@ -1,3 +1,8 @@
+# Apply compatibility patches for Python 3.11+ and NumPy 2.0 before chumpy import
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import compat  # noqa: F401
+
 import pickle as pkl
 import numpy as np
 from chumpy import Ch

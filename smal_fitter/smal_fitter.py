@@ -197,9 +197,11 @@ class SMALFitter(nn.Module):
             param_file = os.path.join(checkpoint_path, "{0:04}".format(frame_id), "{0}.pkl".format(epoch))
             with open(param_file, 'rb') as f:
                 img_parameters = pkl.load(f)
-                self.global_rotation[frame_id] = torch.from_numpy(img_parameters['global_rotation']).float().to(self.device)
-                self.joint_rotations[frame_id] = torch.from_numpy(img_parameters['joint_rotations']).float().to(self.device).view(config.N_POSE, 3)
-                self.trans[frame_id] = torch.from_numpy(img_parameters['trans']).float().to(self.device)
+                # Use torch.no_grad() for in-place assignment to Parameters (PyTorch 2.x compatibility)
+                with torch.no_grad():
+                    self.global_rotation[frame_id] = torch.from_numpy(img_parameters['global_rotation']).float().to(self.device)
+                    self.joint_rotations[frame_id] = torch.from_numpy(img_parameters['joint_rotations']).float().to(self.device).view(config.N_POSE, 3)
+                    self.trans[frame_id] = torch.from_numpy(img_parameters['trans']).float().to(self.device)
                 beta_list.append(img_parameters['betas'][:self.n_betas])
                 scale_list.append(img_parameters['log_betascale'])
 
@@ -207,7 +209,7 @@ class SMALFitter(nn.Module):
         self.log_beta_scales = torch.nn.Parameter(torch.from_numpy(np.mean(scale_list, axis = 0)).float().to(self.device))
 
     def generate_visualization(self, image_exporter):
-        rot_matrix = torch.from_numpy(R.from_euler('y', 180.0, degrees=True).as_dcm()).float().to(self.device)
+        rot_matrix = torch.from_numpy(R.from_euler('y', 180.0, degrees=True).as_matrix()).float().to(self.device)
         for j in range(0, self.num_images, self.batch_size):
             batch_range = list(range(j, min(self.num_images, j + self.batch_size)))
             batch_params = {
